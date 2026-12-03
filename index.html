@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Palimpsest — the notebook that remembers what you erase</title>
-<meta name="description" content="A one-feature markdown notebook. Paste freely, erase freely — every vanishing text waits in the Margin before it fades.">
+<title>Palimpsest — markdown, math & the notebook that remembers what you erase</title>
+<meta name="description" content="A one-feature notebook: markdown + LaTeX math, beautifully readable in any script. Paste freely, erase freely — every vanishing text waits in the Margin before it fades.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/newsreader/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-serif-bengali/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-bengali/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231C1B18'/%3E%3Cpath d='M8 22V9h9l5 5v8z' fill='none' stroke='%23C08A1E' stroke-width='2'/%3E%3Cpath d='M11 25V12h9' fill='none' stroke='%236B4FA8' stroke-width='2' opacity='.85'/%3E%3C/svg%3E">
 <style>
 /* ============================== TOKENS ============================== */
@@ -15,9 +18,9 @@
   --topbar-h:64px; --margin-w:356px;
   --r-xs:6px; --r-sm:9px; --r-md:13px; --r-lg:20px;
   --ease:cubic-bezier(.22,.85,.28,1);
-  --ui:'Inter Variable',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
-  --serif:'Newsreader Variable',Georgia,'Times New Roman',serif;
-  --mono:'JetBrains Mono Variable',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ui:'Inter Variable','Noto Sans Bengali Variable',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Newsreader Variable','Noto Serif Bengali Variable',Georgia,'Times New Roman',serif;
+  --mono:'JetBrains Mono Variable','Noto Sans Bengali Variable',ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 html[data-theme="paper"]{
   --paper:#F1E9DA; --paper-2:#E7DDC8; --surface:#FCF8F0; --surface-2:#F6EFE2; --overlay:#FFFCF6;
@@ -97,6 +100,7 @@ button,input,select,textarea{font-family:inherit}
 .btn.ghost:hover{background:var(--surface-2);border-color:var(--line)}
 .btn[aria-pressed="true"]{background:var(--lapis-soft);color:var(--lapis);border-color:var(--lapis-line)}
 .btn:disabled{opacity:.45;pointer-events:none}
+.sigma{font:600 15px/1 var(--serif)}
 .field{height:32px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);
   color:var(--ink);font:500 12.5px/1 var(--ui);padding:0 9px;transition:.16s var(--ease);min-width:0}
 .field:hover{border-color:var(--line-2)}
@@ -121,7 +125,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:24px;cursor:p
 .float-tip{position:fixed;left:0;top:0;z-index:100;background:var(--ink);color:var(--paper);
   font:500 11px/1.35 var(--ui);padding:6px 9px;border-radius:7px;pointer-events:none;opacity:0;
   transform:translateY(-4px);transition:opacity .14s var(--ease),transform .14s var(--ease);
-  box-shadow:var(--sh-1);max-width:260px}
+  box-shadow:var(--sh-1);max-width:280px}
 .float-tip.show{opacity:1;transform:none}
 /* ============================== TOPBAR ============================== */
 .topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);z-index:40;display:flex;align-items:center;
@@ -171,7 +175,7 @@ body.focus-mode .margin{display:none}
 .page-head-inner{display:flex;align-items:flex-start;gap:14px}
 .page-glyph{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;
   background:linear-gradient(150deg,var(--gold-soft),var(--violet-soft));border:1px solid var(--line);color:var(--gold)}
-#docTitle{width:100%;border:0;background:none;color:var(--ink);font:600 26px/1.2 var(--serif);
+#docTitle{width:100%;border:0;background:none;color:var(--ink);font:600 26px/1.35 var(--serif);
   letter-spacing:-.015em;padding:2px 4px;border-radius:6px;transition:.16s}
 #docTitle:hover{background:var(--surface-2)}
 #docTitle:focus{outline:none;background:var(--surface-2);box-shadow:0 0 0 2px var(--lapis-line)}
@@ -179,6 +183,9 @@ body.focus-mode .margin{display:none}
   font:500 11.5px var(--ui);color:var(--ink-3)}
 .docmeta b{font-weight:600;color:var(--ink-2)}
 .docmeta .sep{width:3px;height:3px;border-radius:50%;background:var(--line-2)}
+.docmeta .mathchip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:20px;
+  background:var(--violet-soft);border:1px solid var(--violet-line);color:var(--violet)}
+.docmeta .mathchip b{color:var(--violet)}
 .panes{flex:1;min-height:0;display:grid;grid-template-columns:1fr}
 .panes[data-mode="split"]{grid-template-columns:1fr 1fr}
 .panes[data-mode="write"] .read-pane{display:none}
@@ -193,7 +200,7 @@ body.focus-mode .margin{display:none}
 .editor-wrap{position:relative;flex:1;min-height:0;background:
   linear-gradient(180deg,color-mix(in srgb,var(--surface) 70%,transparent),color-mix(in srgb,var(--surface) 30%,transparent))}
 .editor-wrap::before{content:'';position:absolute;left:46px;top:0;bottom:0;width:1px;background:var(--rule);z-index:3;pointer-events:none}
-#hlWrap,#editor{position:absolute;inset:0;margin:0;padding:22px 26px 60px 62px;font:400 var(--ed-size,14px)/1.85 var(--mono);
+#hlWrap,#editor{position:absolute;inset:0;margin:0;padding:22px 26px 60px 62px;font:400 var(--ed-size,14px)/1.9 var(--mono);
   white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;tab-size:2;border:0}
 #hlWrap{overflow:hidden;z-index:1;pointer-events:none;color:var(--ink-2)}
 #hl{display:block;font:inherit;white-space:inherit}
@@ -201,7 +208,7 @@ body.focus-mode .margin{display:none}
 #editor::placeholder{color:var(--ink-3);opacity:.75}
 #editor::selection{background:var(--lapis-soft)}
 .ghost-host{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;padding:22px 26px 60px 62px}
-.ghost{font:400 15px/1.85 var(--serif);color:var(--ink);white-space:pre-wrap;filter:blur(.6px);
+.ghost{font:400 15px/1.9 var(--serif);color:var(--ink);white-space:pre-wrap;filter:blur(.6px);
   animation:ghostFade 6.5s var(--ease) forwards}
 @keyframes ghostFade{0%{opacity:.16;transform:translateY(0)}100%{opacity:0;transform:translateY(-14px)}}
 .tk-mark{color:var(--rubric);opacity:.85}
@@ -221,6 +228,7 @@ body.focus-mode .margin{display:none}
 .tk-link{color:var(--lapis);text-decoration:underline;text-underline-offset:2px}
 .tk-url{color:var(--ink-3)}
 .tk-hl{background:var(--gold-soft);color:var(--ink);border-radius:3px;padding:1px 2px}
+.tk-math{color:var(--violet);background:var(--violet-soft);border-radius:4px;padding:1px 2px}
 .pane-foot{display:flex;align-items:center;gap:10px;padding:7px 14px;border-top:1px solid var(--line);
   font:500 11px var(--ui);color:var(--ink-3);background:color-mix(in srgb,var(--surface) 55%,transparent);flex:none;flex-wrap:wrap}
 .pane-foot .grow{flex:1}
@@ -230,22 +238,22 @@ body.focus-mode .margin{display:none}
 @keyframes guardFlash{0%{color:var(--gold);transform:scale(1.06)}100%{color:var(--ink-3);transform:scale(1)}}
 .read-pane{background:color-mix(in srgb,var(--surface) 78%,transparent)}
 .reader{flex:1;min-height:0;overflow-y:auto;padding:34px 30px 96px;
-  --read-size:19px;--read-leading:1.78;--read-measure:66ch;--read-font:var(--serif)}
+  --read-size:19px;--read-leading:1.85;--read-measure:66ch;--read-font:var(--serif)}
 .md{max-width:var(--read-measure,66ch);margin:0 auto;font-family:var(--read-font,var(--serif));
-  font-size:var(--read-size,19px);line-height:var(--read-leading,1.78);color:var(--ink);
+  font-size:var(--read-size,19px);line-height:var(--read-leading,1.85);color:var(--ink);
   animation:riseIn .7s .12s var(--ease) both}
 .md.guides>*{transition:opacity .25s var(--ease),background .25s var(--ease)}
 .md.guides:hover>*{opacity:.4}
 .md.guides>*:hover{opacity:1;background:var(--gold-soft);box-shadow:0 0 0 8px var(--gold-soft);border-radius:3px}
 .md>*:first-child{margin-top:0}
-.md h1,.md h2,.md h3,.md h4{font-family:var(--read-font,var(--serif));line-height:1.22;letter-spacing:-.018em;
+.md h1,.md h2,.md h3,.md h4{font-family:var(--read-font,var(--serif));line-height:1.35;letter-spacing:-.018em;
   color:var(--ink);margin:1.7em 0 .55em;font-weight:700}
-.md h1{font-size:2em;margin-top:.2em}
-.md h2{font-size:1.5em;padding-bottom:.22em;border-bottom:1px solid var(--line)}
-.md h3{font-size:1.2em;color:var(--violet)}
-.md h4{text-transform:uppercase;letter-spacing:.1em;font-size:.85em;color:var(--ink-3)}
+.md h1{font-size:1.95em;margin-top:.2em}
+.md h2{font-size:1.45em;padding-bottom:.22em;border-bottom:1px solid var(--line)}
+.md h3{font-size:1.18em;color:var(--violet)}
+.md h4{font-size:1em;color:var(--gold);letter-spacing:.01em}
 .md p{margin:0 0 1.05em}
-.md h1+p{font-size:1.08em;color:var(--ink-2)}
+.md h1+p{font-size:1.06em;color:var(--ink-2)}
 .md a{color:var(--lapis);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:.15s;border-radius:3px}
 .md a:hover{color:var(--rubric);background:var(--rubric-soft)}
 .md strong{font-weight:700;color:var(--ink)}
@@ -254,7 +262,7 @@ body.focus-mode .margin{display:none}
 .md mark{background:linear-gradient(180deg,transparent 42%,var(--gold-soft) 42%,var(--gold-soft) 94%,transparent 94%);
   color:inherit;padding:0 2px}
 .md ul,.md ol{margin:0 0 1.05em;padding-left:1.5em}
-.md li{margin:.3em 0}
+.md li{margin:.35em 0}
 .md li::marker{color:var(--gold);font-weight:700}
 .md ol li::marker{color:var(--lapis);font-weight:600}
 .md li.task-list-item{list-style:none;margin-left:-1.35em;display:flex;gap:.6em;align-items:flex-start}
@@ -265,9 +273,10 @@ body.focus-mode .margin{display:none}
 .md li.task-list-item input:checked::after{content:'';position:absolute;left:.28em;top:.1em;width:.28em;height:.52em;
   border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
 .md li.task-list-item.done{color:var(--ink-3)}
-.md blockquote{margin:1.3em 0;padding:.7em 1.1em;border-left:3px solid var(--lapis);background:var(--lapis-soft);
-  border-radius:0 var(--r-sm) var(--r-sm) 0;color:var(--ink-2);font-style:italic}
+.md blockquote{margin:1.3em 0;padding:.75em 1.1em;border-left:3px solid var(--lapis);background:var(--lapis-soft);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;color:var(--ink-2)}
 .md blockquote p:last-child{margin-bottom:0}
+.md blockquote em{font-style:italic}
 .md hr{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--line-2),transparent);margin:2.2em 0;position:relative}
 .md hr::after{content:'❖';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--surface);
   color:var(--gold);font-size:.7em;padding:0 10px;font-family:var(--ui)}
@@ -301,6 +310,18 @@ body.focus-mode .margin{display:none}
 .md tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
 .md img{max-width:100%;border-radius:var(--r-md);border:1px solid var(--line)}
 .md .md-empty{color:var(--ink-3);font-style:italic}
+/* ---------- mathematics ---------- */
+.katex{font-size:1.06em}
+.katex-display{margin:1.15em 0;padding:.45em .2em;overflow-x:auto;overflow-y:hidden;text-align:center}
+.katex-display::-webkit-scrollbar{height:7px}
+.katex-display::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--violet),var(--lapis));border:2px solid transparent;background-clip:padding-box}
+.md li .katex-display,.md blockquote .katex-display{text-align:left;margin:.7em 0}
+.katex-display>.katex{white-space:normal}
+.math-raw{font-family:var(--mono);font-size:.86em;background:var(--violet-soft);color:var(--violet);
+  border:1px solid var(--violet-line);border-radius:5px;padding:.1em .35em;word-break:break-word}
+.math-raw.block{display:block;margin:1.1em 0;padding:.7em .9em;white-space:pre-wrap;line-height:1.7}
+.math-bad{color:var(--rubric);border-color:var(--rubric-line);background:var(--rubric-soft)}
+.katex-error{color:var(--rubric)!important}
 /* ============================== MARGIN ============================== */
 .margin{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);
   background:color-mix(in srgb,var(--surface-2) 82%,transparent);animation:slideL .7s .1s var(--ease) both}
@@ -360,9 +381,9 @@ body.focus-mode .margin{display:none}
 .grip{color:var(--line-2);cursor:grab;display:flex;align-items:center}
 .grip:active{cursor:grabbing}
 .trace:hover .grip{color:var(--ink-3)}
-.trace-title{font:600 12.8px/1.35 var(--ui);color:var(--ink);margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:1;
+.trace-title{font:600 12.8px/1.45 var(--ui);color:var(--ink);margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:1;
   -webkit-box-orient:vertical;overflow:hidden}
-.trace-preview{margin:0;font:400 11.8px/1.55 var(--serif);color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;
+.trace-preview{margin:0;font:400 11.8px/1.65 var(--serif);color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;
   -webkit-box-orient:vertical;overflow:hidden;opacity:calc(.42 + .58 * var(--fade,1))}
 .trace-meta{display:flex;align-items:center;gap:6px;margin-top:7px;font:500 10.5px var(--ui);color:var(--ink-3)}
 .trace-meta .sep{width:3px;height:3px;border-radius:50%;background:var(--line-2)}
@@ -388,14 +409,14 @@ body.focus-mode .margin{display:none}
 .scrim{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(2px);z-index:60;opacity:0;pointer-events:none;
   transition:opacity .3s var(--ease)}
 .scrim.show{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);z-index:70;background:var(--overlay);
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);z-index:70;background:var(--overlay);
   border-left:1px solid var(--line);box-shadow:var(--sh-2);display:flex;flex-direction:column;
   transform:translateX(102%);transition:transform .38s var(--ease);visibility:hidden}
 .drawer.open{transform:none;visibility:visible}
 .drawer-head{padding:16px 18px 12px;border-bottom:1px solid var(--line);flex:none}
 .drawer-head .row{display:flex;align-items:center;gap:8px}
 .drawer-head .grow{flex:1}
-.drawer-head h3{margin:10px 0 0;font:600 19px/1.3 var(--serif);color:var(--ink)}
+.drawer-head h3{margin:10px 0 0;font:600 19px/1.45 var(--serif);color:var(--ink)}
 .drawer-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;font:500 11px var(--ui);color:var(--ink-3)}
 .drawer-stats span{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:20px;
   background:var(--surface-2);border:1px solid var(--line)}
@@ -405,7 +426,7 @@ body.focus-mode .margin{display:none}
 .drawer-tabs button[aria-selected="true"]{background:var(--violet-soft);color:var(--violet);border-color:var(--violet-line)}
 .drawer-body{flex:1;min-height:0;overflow-y:auto;padding:14px 18px 20px}
 .drawer-body .md{font-size:16px;--read-measure:100%;animation:none}
-.drawer-raw{margin:0;font:400 12.5px/1.75 var(--mono);color:var(--ink-2);white-space:pre-wrap;word-break:break-word;
+.drawer-raw{margin:0;font:400 12.5px/1.8 var(--mono);color:var(--ink-2);white-space:pre-wrap;word-break:break-word;
   background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:14px}
 .drawer-foot{flex:none;padding:12px 18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:7px;
   background:color-mix(in srgb,var(--surface) 60%,transparent)}
@@ -433,18 +454,21 @@ body.focus-mode .margin{display:none}
 .modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;
   transition:.25s var(--ease);background:var(--scrim)}
 .modal.open{opacity:1;pointer-events:auto}
-.modal-card{width:min(620px,100%);max-height:82vh;overflow-y:auto;background:var(--overlay);border:1px solid var(--line);
+.modal-card{width:min(660px,100%);max-height:82vh;overflow-y:auto;background:var(--overlay);border:1px solid var(--line);
   border-radius:var(--r-lg);box-shadow:var(--sh-2);padding:22px;transform:scale(.96);transition:.28s var(--ease)}
 .modal.open .modal-card{transform:none}
 .modal-card h2{margin:0 0 4px;font:600 22px var(--serif)}
 .modal-card p.sub{margin:0 0 18px;font:400 13px/1.6 var(--ui);color:var(--ink-3)}
-.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 20px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:8px 20px}
 .keys div{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font:500 12.5px var(--ui);color:var(--ink-2)}
 .keys div span{flex:1}
 kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;
   border-radius:6px;padding:3px 6px;color:var(--ink-2);white-space:nowrap}
-.modal-note{margin-top:18px;padding:12px 14px;border-radius:var(--r-md);background:var(--violet-soft);
-  border:1px solid var(--violet-line);font:400 12.5px/1.6 var(--ui);color:var(--ink-2)}
+.modal-note{margin-top:16px;padding:12px 14px;border-radius:var(--r-md);background:var(--violet-soft);
+  border:1px solid var(--violet-line);font:400 12.5px/1.7 var(--ui);color:var(--ink-2)}
+.modal-note+.modal-note{background:var(--gold-soft);border-color:var(--gold-line)}
+.modal-note code{font-family:var(--mono);font-size:.9em;background:var(--surface);border:1px solid var(--line);
+  border-radius:4px;padding:1px 4px}
 .fab{position:fixed;right:16px;bottom:18px;z-index:45;display:none;align-items:center;gap:8px;height:46px;padding:0 16px;
   border-radius:24px;border:1px solid var(--violet-line);background:linear-gradient(135deg,var(--violet),var(--lapis));
   color:#fff;font:600 13px var(--ui);cursor:pointer;box-shadow:0 14px 30px -12px var(--violet)}
@@ -480,13 +504,14 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
   .panes[data-mode="split"]{grid-template-columns:1fr}
   .panes[data-mode="split"] .read-pane{display:none}
   .page-head{padding:12px 16px 10px}
-  #docTitle{font-size:21px}
+  #docTitle{font-size:20px}
   .docmeta{padding-left:0;font-size:11px}
   .page-glyph{width:36px;height:36px}
   .reader{padding:22px 18px 90px}
   #hlWrap,#editor,.ghost-host{padding:18px 16px 60px 44px}
   .editor-wrap::before{left:30px}
   .toasts{bottom:76px}
+  .katex-display{margin:.9em 0}
 }
 @media (max-width:520px){
   .brand h1{display:none}
@@ -505,9 +530,9 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
   .docmeta{padding-left:0}
   .panes{display:block}
   .read-pane{display:block !important;background:#fff}
-  .reader{overflow:visible;padding:0;--read-measure:100%;--read-size:12pt}
+  .reader{overflow:visible;padding:0;--read-measure:100%;--read-size:11.5pt}
   .md{max-width:100%;color:#000}
-  .md .code-card{break-inside:avoid}
+  .md .code-card,.katex-display{break-inside:avoid}
 }
 </style>
 </head>
@@ -554,6 +579,7 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></symbol>
 <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+<symbol id="i-fx" viewBox="0 0 24 24"><path d="M4 20c2 0 3-1.5 3.5-4L10 4.5C10.4 2.6 11.5 2 13 2"/><path d="M5 9h7"/><path d="m14 10 6 8M20 10l-6 8"/></symbol>
 </defs></svg>
 
 <div class="bg" aria-hidden="true">
@@ -565,7 +591,7 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
     <div class="mark"><svg class="ic lg"><use href="#i-quill"/></svg></div>
     <div>
       <h1>Palimpsest</h1>
-      <small>Nothing you erase is gone yet</small>
+      <small>Markdown · LaTeX · nothing erased is gone yet</small>
     </div>
   </div>
 
@@ -587,10 +613,10 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
     <button class="btn" id="exportBtn" data-tip="Export the page" aria-haspopup="true" aria-expanded="false"><svg class="ic"><use href="#i-download"/></svg><span class="hide-sm">Export</span></button>
     <div class="menu" id="exportMenu" role="menu">
       <button data-export="md" role="menuitem"><svg class="ic"><use href="#i-doc"/></svg>Download Markdown<span class="k">.md</span></button>
-      <button data-export="html" role="menuitem"><svg class="ic"><use href="#i-eye"/></svg>Download reading copy<span class="k">.html</span></button>
+      <button data-export="html" role="menuitem"><svg class="ic"><use href="#i-eye"/></svg>Reading copy with math<span class="k">.html</span></button>
       <button data-export="txt" role="menuitem"><svg class="ic"><use href="#i-clipboard"/></svg>Download plain text<span class="k">.txt</span></button>
       <hr>
-      <button data-export="copy" role="menuitem"><svg class="ic"><use href="#i-copy"/></svg>Copy markdown</button>
+      <button data-export="copy" role="menuitem"><svg class="ic"><use href="#i-copy"/></svg>Copy markdown + TeX</button>
       <button data-export="print" role="menuitem"><svg class="ic"><use href="#i-print"/></svg>Print / PDF<span class="k">⌘P</span></button>
     </div>
   </div>
@@ -603,15 +629,16 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
   <section class="page-col">
     <div class="page-head">
       <div class="page-head-inner">
-        <div class="page-glyph"><svg class="ic lg"><use href="#i-layers"/></svg></div>
+        <div class="page-glyph"><svg class="ic lg"><use href="#i-fx"/></svg></div>
         <div style="flex:1;min-width:0">
-          <input id="docTitle" value="Field Notes on Vanishing Ink" aria-label="Page title" spellcheck="false">
+          <input id="docTitle" value="Bayes' Theorem — তিনটি ধাঁধা" aria-label="Page title" spellcheck="false">
         </div>
       </div>
       <div class="docmeta">
         <span><b id="mWords">0</b> words</span><span class="sep"></span>
         <span><b id="mChars">0</b> characters</span><span class="sep"></span>
         <span><b id="mRead">0</b> min read</span><span class="sep"></span>
+        <span class="mathchip"><svg class="ic sm"><use href="#i-fx"/></svg><b id="mMath">0</b> equations</span><span class="sep"></span>
         <span id="mTraces">0 traces in the Margin</span>
       </div>
     </div>
@@ -619,16 +646,19 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
     <div class="panes" id="panes" data-mode="split">
       <div class="pane editor-pane">
         <div class="pane-bar hscroll">
-          <span class="pane-label">Markdown</span>
+          <span class="pane-label">Source</span>
           <button class="btn sm icon" data-fmt="bold" data-tip="Bold  ⌘B" aria-label="Bold"><svg class="ic sm"><use href="#i-bold"/></svg></button>
           <button class="btn sm icon" data-fmt="italic" data-tip="Italic  ⌘I" aria-label="Italic"><svg class="ic sm"><use href="#i-italic"/></svg></button>
           <button class="btn sm icon" data-fmt="head" data-tip="Heading" aria-label="Heading"><svg class="ic sm"><use href="#i-h"/></svg></button>
           <button class="btn sm icon" data-fmt="mark" data-tip="Highlight" aria-label="Highlight"><svg class="ic sm"><use href="#i-sparkle"/></svg></button>
           <span class="divider"></span>
+          <button class="btn sm icon" data-fmt="imath" data-tip="Inline math  $…$" aria-label="Inline math"><span class="sigma">∑</span></button>
+          <button class="btn sm icon" data-fmt="dmath" data-tip="Display math  $$…$$" aria-label="Display math"><span class="sigma">∫</span></button>
+          <button class="btn sm icon" data-fmt="frac" data-tip="Fraction" aria-label="Fraction"><svg class="ic sm"><use href="#i-fx"/></svg></button>
+          <span class="divider"></span>
           <button class="btn sm icon" data-fmt="link" data-tip="Link  ⌘K" aria-label="Link"><svg class="ic sm"><use href="#i-link"/></svg></button>
           <button class="btn sm icon" data-fmt="code" data-tip="Code block" aria-label="Code block"><svg class="ic sm"><use href="#i-code"/></svg></button>
           <button class="btn sm icon" data-fmt="quote" data-tip="Quote" aria-label="Quote"><svg class="ic sm"><use href="#i-quote"/></svg></button>
-          <span class="divider"></span>
           <button class="btn sm icon" data-fmt="ul" data-tip="Bullet list" aria-label="Bullet list"><svg class="ic sm"><use href="#i-list"/></svg></button>
           <button class="btn sm icon" data-fmt="task" data-tip="Task list" aria-label="Task list"><svg class="ic sm"><use href="#i-task"/></svg></button>
           <button class="btn sm icon" data-fmt="table" data-tip="Table" aria-label="Table"><svg class="ic sm"><use href="#i-table"/></svg></button>
@@ -636,14 +666,14 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
           <span class="grow"></span>
           <button class="btn sm" id="pasteBtn" data-tip="Paste from the clipboard and keep a trace"><svg class="ic sm"><use href="#i-clipboard"/></svg>Paste &amp; keep</button>
           <span class="divider"></span>
-          <button class="btn sm icon" id="edMinus" data-tip="Smaller editor text" aria-label="Smaller editor text"><svg class="ic sm"><use href="#i-minus"/></svg></button>
+          <button class="btn sm icon" id="edMinus" data-tip="Smaller source text" aria-label="Smaller source text"><svg class="ic sm"><use href="#i-minus"/></svg></button>
           <span style="font:600 11px var(--mono);color:var(--ink-3);min-width:26px;text-align:center" id="edSizeVal">14</span>
-          <button class="btn sm icon" id="edPlus" data-tip="Larger editor text" aria-label="Larger editor text"><svg class="ic sm"><use href="#i-plus"/></svg></button>
+          <button class="btn sm icon" id="edPlus" data-tip="Larger source text" aria-label="Larger source text"><svg class="ic sm"><use href="#i-plus"/></svg></button>
         </div>
         <div class="editor-wrap">
           <div class="ghost-host" id="ghostHost" aria-hidden="true"></div>
           <pre id="hlWrap" aria-hidden="true"><code id="hl"></code></pre>
-          <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Markdown editor"></textarea>
+          <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Markdown and LaTeX editor"></textarea>
         </div>
         <div class="pane-foot">
           <span id="statLn">Ln 1, Col 1</span><span class="sep"></span>
@@ -659,8 +689,8 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
         <div class="pane-bar hscroll">
           <span class="pane-label">Reading</span>
           <select class="field" id="readFont" aria-label="Reading typeface">
-            <option value="serif">Newsreader</option>
-            <option value="sans">Inter</option>
+            <option value="serif">Newsreader + Noto</option>
+            <option value="sans">Inter + Noto</option>
             <option value="mono">JetBrains</option>
           </select>
           <button class="btn sm icon" id="readMinus" data-tip="Smaller reading text" aria-label="Smaller reading text"><svg class="ic sm"><use href="#i-minus"/></svg></button>
@@ -668,9 +698,9 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
           <button class="btn sm icon" id="readPlus" data-tip="Larger reading text" aria-label="Larger reading text"><svg class="ic sm"><use href="#i-plus"/></svg></button>
           <span class="divider"></span>
           <select class="field" id="readLeading" aria-label="Line spacing">
-            <option value="1.55">Tight leading</option>
-            <option value="1.78" selected>Easy leading</option>
-            <option value="2">Airy leading</option>
+            <option value="1.6">Tight leading</option>
+            <option value="1.85" selected>Easy leading</option>
+            <option value="2.1">Airy leading</option>
           </select>
           <select class="field" id="readMeasure" aria-label="Line width">
             <option value="52ch">Narrow column</option>
@@ -678,7 +708,14 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
             <option value="82ch">Wide column</option>
             <option value="100%">Full width</option>
           </select>
+          <select class="field" id="mathScale" aria-label="Math size">
+            <option value="0.9">Math 90%</option>
+            <option value="1.06" selected>Math 106%</option>
+            <option value="1.25">Math 125%</option>
+            <option value="1.45">Math 145%</option>
+          </select>
           <span class="grow"></span>
+          <button class="btn sm icon" id="mathBtn" aria-pressed="true" data-tip="Render LaTeX  ⌘⇧M" aria-label="Toggle math rendering"><span class="sigma">∑</span></button>
           <button class="btn sm icon" id="guidesBtn" aria-pressed="false" data-tip="Focus the paragraph under your cursor" aria-label="Reading focus"><svg class="ic sm"><use href="#i-eye"/></svg></button>
           <button class="btn sm" id="readReset" data-tip="Back to the easy defaults"><svg class="ic sm"><use href="#i-undo"/></svg>Reset</button>
         </div>
@@ -696,10 +733,10 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
         <span class="grow"></span>
         <button class="btn sm icon ghost margin-close" id="marginClose" aria-label="Close the Margin"><svg class="ic sm"><use href="#i-x"/></svg></button>
       </div>
-      <p class="margin-sub">Every paste and every erase waits here as a <b>trace</b> — then fades on its own. Pin what matters.</p>
+      <p class="margin-sub">Every paste and every erase waits here as a <b>trace</b> — math and all — then fades on its own. Pin what matters.</p>
       <div class="tipstrip" id="tipStrip">
         <svg class="ic sm"><use href="#i-info"/></svg>
-        <span>Select a paragraph in the editor and delete it. It lands here before it is gone.</span>
+        <span>Paste LaTeX like <b>$P(H \mid E)$</b> or <b>$$…$$</b> — it typesets instantly. Delete a paragraph and it lands here.</span>
         <button id="tipClose" aria-label="Dismiss tip"><svg class="ic sm"><use href="#i-x"/></svg></button>
       </div>
       <div class="margin-row">
@@ -716,7 +753,7 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
       <div class="margin-row">
         <div class="search-wrap">
           <svg class="ic sm"><use href="#i-search"/></svg>
-          <input class="field" id="traceSearch" type="search" placeholder="Search traces…" aria-label="Search traces">
+          <input class="field" id="traceSearch" type="search" placeholder="Search traces, text or TeX…" aria-label="Search traces">
         </div>
         <select class="field" id="sortSelect" aria-label="Sort traces" style="width:112px">
           <option value="new">Newest</option>
@@ -795,13 +832,14 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
     <div style="display:flex;align-items:flex-start;gap:12px">
       <div style="flex:1">
         <h2>One feature, kept well</h2>
-        <p class="sub">Palimpsest reads markdown and holds on to whatever you paste or erase — for a little while.</p>
+        <p class="sub">Markdown and LaTeX, typeset for reading — and a Margin that holds on to whatever you paste or erase.</p>
       </div>
       <button class="btn icon ghost" id="helpClose" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="keys">
       <div><span>Bold / Italic</span><kbd>⌘ B</kbd><kbd>⌘ I</kbd></div>
       <div><span>Insert link</span><kbd>⌘ K</kbd></div>
+      <div><span>Render / raw LaTeX</span><kbd>⌘ ⇧ M</kbd></div>
       <div><span>Erase page → trace</span><kbd>⌘ ⇧ E</kbd></div>
       <div><span>Undo the last erase</span><kbd>⌘ ⇧ Z</kbd></div>
       <div><span>Search the Margin</span><kbd>⌘ ⇧ F</kbd></div>
@@ -812,61 +850,179 @@ kbd{font:600 11px var(--mono);background:var(--surface-2);border:1px solid var(-
       <div><span>Close panels</span><kbd>Esc</kbd></div>
     </div>
     <div class="modal-note">
-      <b>How the Margin works.</b> Pasted text, cut text, whole-page erases and any deletion over 40 characters are
-      copied into the Margin with a clock on them. When the clock runs out the trace fades for good — unless you pin it.
+      <b>Mathematics.</b> Write <code>$P(H \mid E)$</code> or <code>\(…\)</code> for inline math, and
+      <code>$$…$$</code> or <code>\[…\]</code> for a display equation. Fractions, Greek, sums, integrals, matrices and
+      Bengali or any other script all typeset live. Math inside <code>`code`</code> or a fenced block is never touched.
+      The ∑ button in the reading rail flips every formula back to raw TeX for copying.
+    </div>
+    <div class="modal-note">
+      <b>The Margin.</b> Pasted text, cut text, whole-page erases and any deletion over 40 characters are copied here
+      with a clock on them. When the clock runs out the trace fades for good — unless you pin it.
       Everything lives in this browser only; nothing is uploaded anywhere.
     </div>
   </div>
 </div>
 
 <script type="text/markdown" id="seedDoc">
-# Field Notes on Vanishing Ink
+# Bayes' Theorem — তিনটি ধাঁধা
 
-A **palimpsest** is a page scraped clean and written on again — yet the older words still breathe underneath. This notebook works the same way: paste freely, erase freely, and nothing is truly gone for a while.
-
-> Everything you paste is kept in the **Margin** for thirty minutes. Everything you erase is kept too. Pin what matters; let the rest fade.
-
-## What this page can read
-
-- **Bold**, *italic*, ~~struck through~~ and `inline code`
-- ==Highlighter== for the line you keep coming back to
-- [Links](https://commonmark.org) that behave like links
-- Task lists you can tick right here in the reading pane
-
-### Today
-
-- [x] Paste the interview transcript
-- [x] Erase the rambling first draft
-- [ ] Recover the one good sentence from the Margin
-- [ ] Write the ending
-
-## A small table of inks
-
-| Ink | Colour | Fades in |
-| --- | --- | --- |
-| Iron gall | Blue-black | centuries |
-| Rubric | Vermilion | never |
-| Trace | Violet | thirty minutes |
-
-## The guard, in four lines
-
-~~~js
-// any large deletion is caught before it lands
-const removed = diff(before, after);
-if (removed.length > 40) margin.keep(removed);
-~~~
-
-1. Write on the left — markdown stays legible while you type.
-2. Read on the right — serif, generous leading, a comfortable measure.
-3. Erase with the red button. A trace appears in the Margin, and undo is one click away.
+তিনটি বাস্তব পরিস্থিতি, যেখানে **base rate** উপেক্ষা করলে ৯০% নির্ভুল টুলও ভুল সিদ্ধান্তে পৌঁছে দেয়। প্রতিটি ধাঁধার ভাষাগত ফাঁদ, ডেটা এক্সট্রাকশন ও ধাপে ধাপে হিসাব নিচে দেওয়া আছে।
 
 ---
 
-*Try it: select a paragraph in the editor and delete it. Watch the Margin.*
+## 🧩 Problem 1: The AI Plagiarism & Academic Integrity Trap (শিক্ষার্থীর সততা যাচাইয়ের ধাঁধা)
+### 📋 Problem Statement:
+একটি শীর্ষস্থানীয় প্রযুক্তি বিশ্ববিদ্যালয়ের কম্পিউটার সায়েন্স বিভাগে কোডিং অ্যাসাইনমেন্ট মূল্যায়নের জন্য একটি অত্যাধুনিক **AI-Detection Tool** ব্যবহার করা হয়। সফটওয়্যারটির প্রস্তুতকারক কোম্পানি দাবি করে যে:
+> *"টুলটি ৯০% ক্ষেত্রে AI দ্বারা জেনারেট করা কোড সঠিকভাবে শনাক্ত করতে পারে, যদিও স্বাভাবিকভাবেই ১০% ক্ষেত্রে এটি AI-এর কোড ধরতে ব্যর্থ হয়ে নির্দোষ হিসেবে ছাড় দেয়। অপরপক্ষে, কোনো শিক্ষার্থী যদি রাত জেগে নিজে সৎভাবে কোড লেখে, তবে টুলের অ্যালগরিদমিক জটিলতার কারণে ৩% ক্ষেত্রে সেই মৌলিক কোডটিকেও ভুলবশত AI-জেনারেট হিসেবে অভিযুক্ত করা হয়।"*
+
+বিভাগের পূর্ব ইতিহাস থেকে দেখা যায়, মোট জমা পড়া অ্যাসাইনমেন্টের মাত্র **৪%** আসলে AI দিয়ে তৈরি, বাকি **৯৬%** শিক্ষার্থী সম্পূর্ণ নিজের মেধা খাটিয়ে লিখেছে।
+
+পরীক্ষার সময় একজন অধ্যাপকের স্ক্রিনে অ্যালার্ম বেজে উঠল যে একটি নির্দিষ্ট অ্যাসাইনমেন্ট **"AI-Generated"**। অভিযুক্ত শিক্ষার্থীটি দাবি করল সে সম্পূর্ণ নির্দোষ।
+
+**প্রশ্ন:** সফটওয়্যারটির দেওয়া অভিযোগের সাপেক্ষে, শিক্ষার্থীটি **সত্য বলছে (অর্থাৎ সে আসলেই সম্পূর্ণ নির্দোষ ও নিজে কোডটি লিখেছে)**—তার সম্ভাবনা কত?
+
+---
+
+### 🧪 Linguistic & Mathematical Deconstruction:
+
+#### ১. ভাষার ফাঁদ উন্মোচন (Unmasking the Traps):
+* *"১০% ক্ষেত্রে ধরতে ব্যর্থ হয়ে ছাড় দেয়"* $\implies$ এটি কেবল পরিপূরক তথ্য ($1 - 0.90 = 0.10$), অংকে এর সরাসরি কোনো ব্যবহার নেই (Distractor)।
+* *"শিক্ষার্থী সত্য বলছে"* $\implies$ এর গাণিতিক অর্থ হলো শিক্ষার্থীটি প্রকৃতপক্ষে **নির্দোষ (Human/Innocent, $H$)**।
+* *"টুল বলছে AI-Generated"* $\implies$ এটি আমাদের পর্যবেক্ষণকৃত **Evidence ($E$)**।
+* **নির্ণেয় টার্গেট:** $P(H \mid E)$ [Inverted Posterior]।
+
+#### ২. Data Extraction:
+* **Prior Probabilities:**
+  * অসৎ / AI কোড: $P(A) = 4\% = 0.04$
+  * সৎ / নিজস্ব কোড: $P(H) = 96\% = 0.96$
+* **Likelihoods:**
+  * AI কোডকে AI হিসেবে চিহ্নিত করা: $P(E \mid A) = 0.90$
+  * মানুষের কোডকে ভুলবশত AI বলা (**False Accusation Rate**): $P(E \mid H) = 0.03$
+
+#### ৩. Step-by-Step Calculation:
+* **Law of Total Probability (অ্যালার্ম বাজার মোট সম্ভাবনা $P(E)$):**
+  $$P(E) = P(A) \cdot P(E \mid A) + P(H) \cdot P(E \mid H)$$
+  $$P(E) = (0.04 \times 0.90) + (0.96 \times 0.03) = 0.0360 + 0.0288 = \mathbf{0.0648}$$
+
+* **Bayes' Theorem প্রয়োগ (শিক্ষার্থী নির্দোষ হওয়ার সম্ভাবনা):**
+  $$P(H \mid E) = \frac{P(H) \cdot P(E \mid H)}{P(E)} = \frac{0.0288}{0.0648} = \frac{288}{648}$$
+
+  লব ও হরকে $72$ দিয়ে ভাগ করে সরল ভগ্নাংশে রূপান্তর করি:
+  $$\mathbf{P(H \mid E) = \frac{4}{9} \approx 0.4444 \quad (44.44\%)}$$
+
+> **🧠 Counter-intuitive Reality:** সফটওয়্যারটি ৯০% নির্ভুল হওয়া সত্ত্বেও যখন এটি কাউকে চোর বলে ধরে, তখন প্রায় **৪৪.৪৪% সম্ভাবনা** থাকে যে শিক্ষার্থীটি সম্পূর্ণ সৎ!
+
+---
+
+## ✈️ Problem 2: The Aircraft Turbine Inspection & Inspector's Blunder (ত্রুটি শনাক্তকারী কর্মকর্তার ভুলের সম্ভাবনা)
+
+### 📋 Problem Statement:
+একটি বাণিজ্যিক বোয়িং বিমানের টারবাইন ব্লেড পরীক্ষার জন্য একজন সিনিয়র কোয়ালিটি কন্ট্রোল ইন্সপেক্টর নিয়োজিত আছেন। তার ট্র্যাক রেকর্ড বিশ্লেষণ করে দেখা যায়:
+> *"যখন কোনো ব্লেডে বিপজ্জনক মাইক্রোস্কোপিক ফ্র্যাকচার (Crack) থাকে, তিনি ৯২% ক্ষেত্রে সঠিক সিদ্ধান্ত নিয়ে ব্লেডটিকে বাতিল (Reject) করেন, তবে ৮% ক্ষেত্রে অসাবধানতাবশত ত্রুটিপূর্ণ ব্লেডকে উড্ডয়নযোগ্য (Flight-ready) বলে ছাড়পত্র দেন। অন্যদিকে, ত্রুটিহীন নিখুঁত ব্লেড পরীক্ষার সময় ব্লেডের উপরিভাগের সামান্য দাগের কারণে তিনি ২% ক্ষেত্রে বিভ্রান্ত হয়ে ভালো ব্লেডকেও ত্রুটিপূর্ণ বলে বাতিল ঘোষণা করেন।"*
+
+উৎপাদন লাইনের অতি-উচ্চ মানদণ্ডের কারণে পুরো ব্যাচে মাত্র **১%** ব্লেডে বাস্তবে ফ্র্যাকচার থাকে, বাকি **৯৯%** ব্লেড সম্পূর্ণ নিখুঁত।
+
+হঠাৎ রক্ষণাবেক্ষণ রেকর্ডে দেখা গেল ইন্সপেক্টর একটি ব্লেডকে **"ত্রুটিপূর্ণ বলে বাতিল (Rejected)"** করেছেন।
+
+**প্রশ্ন:** ইন্সপেক্টর যে সিদ্ধান্তটি দিয়েছেন, সেটি **একটি ভুল সিদ্ধান্ত ছিল (অর্থাৎ তিনি আসলে একটি সম্পূর্ণ নিখুঁত ব্লেডকে ভুলবশত বাতিল করে এয়ারলাইন্সের ক্ষতি করেছেন)**—তার সম্ভাবনা কত?
+
+---
+
+### 🧪 Linguistic & Mathematical Deconstruction:
+
+#### ১. ভাষার ফাঁদ উন্মোচন:
+* প্রশ্নে সরাসরি কোনো Event-এর নাম না বলে জানতে চেয়েছে: *"ইন্সপেক্টর ভুল সিদ্ধান্ত দিয়েছেন তার সম্ভাবনা কত?"*
+* যেহেতু ইন্সপেক্টরের সিদ্ধান্ত ছিল **"বাতিল করা" ($R$)**, তাই তার সিদ্ধান্ত ভুল হওয়ার একমাত্র অর্থ হলো—ব্লেডটি আসলে সম্পূর্ণ **নিখুঁত (Flawless, $F$)** ছিল!
+* অর্থাৎ নির্ণেয় লক্ষ্য: $P(F \mid R)$।
+
+#### ২. Data Extraction:
+* **Prior Probabilities:**
+  * ত্রুটিপূর্ণ ব্লেড: $P(C) = 1\% = 0.01$
+  * নিখুঁত ব্লেড: $P(F) = 99\% = 0.99$
+* **Likelihoods:**
+  * ত্রুটিপূর্ণ ব্লেড বাতিল করা: $P(R \mid C) = 0.92$
+  * ভালো ব্লেডকে ভুল করে বাতিল করা: $P(R \mid F) = 0.02$
+
+#### ৩. Step-by-Step Calculation:
+* **Total Probability of Rejection $P(R)$:**
+  $$P(R) = P(C) \cdot P(R \mid C) + P(F) \cdot P(R \mid F)$$
+  $$P(R) = (0.01 \times 0.92) + (0.99 \times 0.02) = 0.0092 + 0.0198 = \mathbf{0.0290}$$
+
+* **Bayes' Theorem প্রয়োগ (ইন্সপেক্টরের ভুল / ব্লেডটি ভালো হওয়ার সম্ভাবনা):**
+  $$P(F \mid R) = \frac{P(F) \cdot P(R \mid F)}{P(R)} = \frac{0.0198}{0.0290} = \frac{198}{290} = \frac{99}{145}$$
+
+  দশমিকে রূপান্তর করলে:
+  $$\mathbf{P(F \mid R) = \frac{99}{145} \approx 0.6828 \quad (68.28\%)}$$
+
+> **🧠 Counter-intuitive Reality:** ইন্সপেক্টর ব্লেডটি বাতিল করা সত্ত্বেও প্রায় **৬৮.২৮% সম্ভাবনা** রয়েছে যে ব্লেডটিতে কোনো ত্রুটিই ছিল না এবং ইন্সপেক্টর ভুল করেছেন!
+
+---
+
+## ⚖️ Problem 3: The Prosecutor's Fallacy & DNA Cold Hit (ফরেনসিক বিজ্ঞানের ঐতিহাসিক প্যারাডক্স)
+
+### 📋 Problem Statement:
+একটি সুরক্ষিত ডেটাসেন্টারে বড় ধরনের সাইবার ডাকাতি সংঘটিত হয়, যেখানে অপরাধী ঘটনাক্রমে নিজের সামান্য রক্তের দাগ ফেলে যায়। ফরেনসিক ল্যাবরেটরি থেকে জানানো হয়:
+> *"অপরাধীর এই বিরল DNA প্রোফাইলটি এমন যে, মূল অপরাধীর সাথে এর ম্যাচিং শতভাগ নিশ্চিত ($100\%$)।” তবে ল্যাব প্রধান আদালতে এও স্বীকার করেন যে, “জনসংখ্যার মধ্য থেকে সম্পূর্ণ নির্দোষ কোনো ব্যক্তির রক্তের নমুনার সাথে এই DNA প্রোফাইলটির দৈবচয়নবশত মিলে যাওয়ার (Accidental Match / Coincidental False Positive) একটি ক্ষুদ্র সম্ভাবনা রয়েছে, যার হার প্রতি ১,০০০ জনে মাত্র ১ জন (অর্থাৎ $0.1\%$ বা $0.001$)।"*
+
+পুলিশের কাছে কোনো প্রত্যক্ষদর্শী বা প্রাথমিক সন্দেহভাজন ছিল না। তারা শহরের ডেটাবেজে থাকা **১০,০০১ জন** তালিকাভুক্ত আইটি পেশাজীবীর সবার DNA সিকোয়েন্স স্ক্যান (Cold Hit Search) করল।
+
+স্ক্যানিংয়ের পর দেখা গেল, **"রাকিব"** নামক একজন তরুণ সফটওয়্যার ইঞ্জিনিয়ারের DNA ল্যাবের নমুনার সাথে **হুবহু মিলে গেছে (Match Found)**।
+
+সরকারি কৌঁসুলি (Prosecutor) আদালতে দাবি করলেন: *"যেহেতু নির্দোষ মানুষের সাথে এই টেস্টের ভুল হওয়ার সম্ভাবনা মাত্র ০.১%, তাই ৯৯.৯% নিশ্চিত যে রাকিবই সাইবার অপরাধী!"*
+
+**প্রশ্ন:**
+কৌঁসুলির যুক্তিকে চ্যালেঞ্জ করে একজন ডাটা ইঞ্জিনিয়ার হিসেবে প্রমাণ করুন: **DNA ম্যাচ হওয়া সত্ত্বেও রাকিব আসলে সম্পূর্ণ নির্দোষ ($I$) হওয়ার প্রকৃত সম্ভাবনা কত?**
+
+---
+
+### 🧪 Linguistic & Mathematical Deconstruction:
+
+#### ১. ভাষার ফাঁদ ও সাইকোলজিক্যাল ট্র্যাপ:
+* এটি আইনের ইতিহাসের বিখ্যাত **"Prosecutor's Fallacy"**। প্রসিকিউটর $P(\text{Match} \mid \text{Innocent}) = 0.001$-কে উল্টে দাবি করছেন $P(\text{Innocent} \mid \text{Match}) = 0.001$ (যা সম্পূর্ণ ভিত্তিহীন)।
+* শহরের ১০,০০১ জনের মধ্যে মূল অপরাধী কেবল **১ জন**।
+* ফলে রাকিবের অপরাধী হওয়ার Prior Probability: $P(G) = \frac{1}{10001}$ এবং নির্দোষ হওয়ার সম্ভাবনা: $P(I) = \frac{10000}{10001}$।
+
+#### ২. Data Extraction:
+* $P(G) = \frac{1}{10001}$, $\quad P(I) = \frac{10000}{10001}$
+* $P(\text{Match} \mid G) = 1.0 \quad (100\%)$
+* $P(\text{Match} \mid I) = 0.001 = \frac{1}{1000}$
+
+#### ৩. Step-by-Step Calculation:
+* **Total Probability of DNA Match $P(\text{Match})$:**
+  $$P(\text{Match}) = P(G) \cdot P(\text{Match} \mid G) + P(I) \cdot P(\text{Match} \mid I)$$
+  $$P(\text{Match}) = \left(\frac{1}{10001} \times 1\right) + \left(\frac{10000}{10001} \times \frac{1}{1000}\right)$$
+  $$P(\text{Match}) = \frac{1}{10001} + \frac{10}{10001} = \mathbf{\frac{11}{10001}}$$
+
+* **Bayes' Theorem প্রয়োগ (DNA ম্যাচ হওয়ার পর রাকিব নির্দোষ হওয়ার সম্ভাবনা):**
+  $$P(I \mid \text{Match}) = \frac{P(I) \cdot P(\text{Match} \mid I)}{P(\text{Match})}$$
+  $$P(I \mid \text{Match}) = \frac{\frac{10}{10001}}{\frac{11}{10001}} = \mathbf{\frac{10}{11}}$$
+
+  দশমিকে রূপান্তর করলে:
+  $$\mathbf{P(I \mid \text{Match}) \approx 0.9091 \quad (90.91\%)}$$
+
+> **🧠 The Mind-Blowing Reality:**
+> DNA টেস্ট ৯৯.৯% নিখুঁত এবং রাকিবের DNA মিলে গেছে—তা সত্ত্বেও রাকিবের **নির্দোষ হওয়ার সম্ভাবনা প্রায় ৯১%!** (অপরাধী হওয়ার সম্ভাবনা মাত্র $\frac{1}{11} \approx 9.09\%$)!
+>
+> **সহজ ব্যাখ্যা:** ১০,০০১ জনের শহরে ১ জন আসল অপরাধীর ম্যাচ আসবেই ($১$টি)। কিন্তু বাকি ১০,০০০ নির্দোষ মানুষের ওপর ০.১% হারে পরীক্ষা করলে আরও $১০,০০০ \times 0.001 = ১০$ জন নির্দোষ ব্যক্তিরও ভুল ম্যাচ আসবে! ফলে মোট ম্যাচ আসবে ১১ জনের, যার মধ্যে ১০ জনই নির্দোষ!
+
+---
+
+### 📌 এক নজরে তিনটি উত্তর
+
+| ধাঁধা | নির্ণেয় | মান |
+| --- | --- | --- |
+| AI Detection | $P(H \mid E)$ | $\frac{4}{9} \approx 44.44\%$ |
+| Turbine Inspection | $P(F \mid R)$ | $\frac{99}{145} \approx 68.28\%$ |
+| DNA Cold Hit | $P(I \mid \text{Match})$ | $\frac{10}{11} \approx 90.91\%$ |
+
+- [x] তিনটি ধাঁধার ভাষাগত ফাঁদ চিহ্নিত করা
+- [x] Prior ও Likelihood আলাদা করা
+- [ ] প্রতিটি উত্তর সহজ ভগ্নাংশে যাচাই করা
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
 <script>
 (function(){
@@ -875,7 +1031,7 @@ if (removed.length > 40) margin.keep(removed);
 var FENCE='\x60\x60\x60';
 var $=function(s,r){return (r||document).querySelector(s);};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
-var KEY='palimpsest.v1';
+var KEY='palimpsest.v2';
 var KIND={
   paste:{label:'Pasted',cls:'lapis',icon:'i-clipboard'},
   erase:{label:'Erased page',cls:'rubric',icon:'i-eraser'},
@@ -887,11 +1043,11 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function uid(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function wordCount(s){
   if(!s) return 0;
-  var latin=(s.match(/[A-Za-z0-9\u00C0-\u024F\u0400-\u04FF@#$%&'’-]+/g)||[]).length;
+  var latin=(s.match(/[A-Za-z0-9\u00C0-\u024F\u0400-\u04FF\u0980-\u09FF\u0600-\u06FF@#$%&'’-]+/g)||[]).length;
   var cjk=(s.match(/[\u3400-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/g)||[]).length;
   return latin+cjk;
 }
-function readMins(w){return Math.max(1,Math.round(w/220));}
+function readMins(w){return Math.max(1,Math.round(w/200));}
 function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
 function fmtAgo(ts){
   var s=Math.max(0,Math.floor((Date.now()-ts)/1000));
@@ -905,9 +1061,19 @@ function fmtLeft(ms){
   if(s>=3600){var h=Math.floor(s/3600);var m=Math.floor((s%3600)/60);return h+'h '+String(m).padStart(2,'0')+'m';}
   return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 }
+var TEXWORD={mid:'|',cdot:'·',times:'×',approx:'≈',implies:'⇒',le:'≤',ge:'≥',neq:'≠',to:'→',sum:'Σ',
+  int:'∫',infty:'∞',sqrt:'√',alpha:'α',beta:'β',pi:'π',theta:'θ',mu:'μ',sigma:'σ',quad:' ',',':' ',left:'',right:''};
 function plainish(s){
-  return String(s).replace(/\x60{3}[\s\S]*?\x60{3}/g,' (code) ').replace(/[#>*_~|\x60]/g,'')
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^\s*[-+]\s+/gm,'').replace(/\s+/g,' ').trim();
+  return String(s)
+    .replace(/\x60{3}[\s\S]*?\x60{3}/g,' (code) ')
+    .replace(/\$\$([\s\S]+?)\$\$/g,' $1 ')
+    .replace(/\$([^$\n]+?)\$/g,' $1 ')
+    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'$1/$2')
+    .replace(/\\([a-zA-Z]+|,)/g,function(m,k){return Object.prototype.hasOwnProperty.call(TEXWORD,k)?TEXWORD[k]:' ';})
+    .replace(/[#>*_~|\x60{}$\\]/g,'')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1')
+    .replace(/^\s*[-+]\s+/gm,'')
+    .replace(/\s+/g,' ').trim();
 }
 function stripMd(s){
   return String(s).replace(/^\s*(\x60{3}|~{3}).*$/gm,'').replace(/^(\s*)#{1,6}\s+/gm,'$1')
@@ -954,16 +1120,16 @@ function legacyCopy(text){
     var ok=document.execCommand('copy');ta.remove();return ok;
   }catch(err){return false;}
 }
-function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'page';}
+function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'page';}
 
 /* ============================ state ============================ */
 var storageOK=true;
 var state={
-  title:'Field Notes on Vanishing Ink',
+  title:"Bayes' Theorem — তিনটি ধাঁধা",
   page:'',
   traces:[],
   settings:{mode:'split',theme:'paper',ttl:30,guard:true,edSize:14,focus:false,tip:true,
-    read:{font:'serif',size:19,leading:'1.78',measure:'66ch',guides:false}},
+    read:{font:'serif',size:19,leading:'1.85',measure:'66ch',guides:false,math:true,mathScale:'1.06'}},
   ui:{filter:'all',sort:'new',query:'',selected:[],drawer:null,tab:'rendered'}
 };
 var undoStack=[];
@@ -1043,10 +1209,51 @@ function undo(id){
   toast('Undone — the page and its traces are back','ok');
 }
 
+/* ============================ mathematics ============================ */
+var SHIELD_RE=/(\x60{3}[\s\S]*?\x60{3}|~{3}[\s\S]*?~{3}|\x60[^\x60\n]*\x60)|(\$\$[\s\S]+?\$\$)|(\\\[[\s\S]+?\\\])|(\\\([\s\S]+?\\\))|(\$(?![\s$])(?:[^$\n\\]|\\.)+?\$(?!\d))/g;
+function shieldMath(src){
+  var store=[];
+  var out=String(src).replace(SHIELD_RE,function(m,code,dd,brk,par){
+    if(code) return m;
+    var tex,display=false;
+    if(dd){tex=dd.slice(2,-2);display=true;}
+    else if(brk){tex=brk.slice(2,-2);display=true;}
+    else if(par){tex=par.slice(2,-2);}
+    else{tex=m.slice(1,-1);}
+    store.push({tex:tex,display:display});
+    return '@@M'+(store.length-1)+'@@';
+  });
+  return {src:out,store:store};
+}
+function renderTex(tex,display){
+  if(state.settings.read.math===false){
+    return '<code class="math-raw'+(display?' block':'')+'">'+esc(display?'$$'+tex+'$$':'$'+tex+'$')+'</code>';
+  }
+  if(window.katex){
+    try{
+      return window.katex.renderToString(tex,{displayMode:!!display,throwOnError:false,strict:'ignore',
+        trust:false,errorColor:'#C0392B',output:'htmlAndMathml'});
+    }catch(err){
+      return '<code class="math-raw math-bad'+(display?' block':'')+'">'+esc(tex)+'</code>';
+    }
+  }
+  return '<code class="math-raw'+(display?' block':'')+'">'+esc(display?'$$'+tex+'$$':'$'+tex+'$')+'</code>';
+}
+function unshieldMath(html,store){
+  if(!store.length) return html;
+  return html.replace(/@@M(\d+)@@/g,function(m,i){
+    var it=store[parseInt(i,10)];
+    if(!it) return m;
+    return renderTex(it.tex,it.display);
+  });
+}
+function countMath(src){return shieldMath(src).store.length;}
+
 /* ============================ markdown ============================ */
-var INLINE_RE=/(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(__[^_\n]+__)|(\*[^*\n]+\*)|(_[^_\n]+_)|(~~[^~\n]+~~)|(==[^=\n]+==)|(!?\[[^\]\n]*\]\([^)\n]*\))/g;
+var INLINE_RE=/(\$\$[^$]+\$\$|\$(?![\s$])[^$\n]+?\$)|(\x60[^\x60\n]+\x60)|(\*\*[^*\n]+\*\*)|(__[^_\n]+__)|(\*[^*\n]+\*)|(_[^_\n]+_)|(~~[^~\n]+~~)|(==[^=\n]+==)|(!?\[[^\]\n]*\]\([^)\n]*\))/g;
 function inlineHl(e){
   return e.replace(INLINE_RE,function(m){
+    if(m.charAt(0)==='$') return '<span class="tk-math">'+m+'</span>';
     if(m.charAt(0)==='\x60') return '<span class="tk-inlinecode">'+m+'</span>';
     if(m.indexOf('**')===0||m.indexOf('__')===0) return '<span class="tk-bold">'+m+'</span>';
     if(m.indexOf('~~')===0) return '<span class="tk-strike">'+m+'</span>';
@@ -1057,11 +1264,14 @@ function inlineHl(e){
   });
 }
 function highlightMd(src){
-  var lines=src.split('\n'),out=[],fence=false,i,m;
+  var lines=src.split('\n'),out=[],fence=false,mathBlock=false,i,m;
   for(i=0;i<lines.length;i++){
     var raw=lines[i];
     if(/^\s*(\x60{3}|~{3})/.test(raw)){fence=!fence;out.push('<span class="tk-fence">'+esc(raw)+'</span>');continue;}
     if(fence){out.push('<span class="tk-code">'+esc(raw)+'</span>');continue;}
+    var dd=(raw.match(/\$\$/g)||[]).length;
+    if(dd%2===1){mathBlock=!mathBlock;out.push('<span class="tk-math">'+esc(raw)+'</span>');continue;}
+    if(mathBlock){out.push('<span class="tk-math">'+esc(raw)+'</span>');continue;}
     if((m=/^(\s*)(#{1,6})(\s+)(.*)$/.exec(raw))){
       out.push(m[1]+'<span class="tk-mark">'+m[2]+'</span>'+m[3]+'<span class="tk-head h'+m[2].length+'">'+inlineHl(esc(m[4]))+'</span>');continue;
     }
@@ -1155,12 +1365,14 @@ function setupMarked(){
   }catch(err){}
 }
 function renderMarkdown(src){
+  var sh=shieldMath(src),html=null;
   if(window.marked&&window.DOMPurify){
     try{
-      return window.DOMPurify.sanitize(window.marked.parse(src),{ADD_ATTR:['target','rel','start','align']});
-    }catch(err){}
+      html=window.DOMPurify.sanitize(window.marked.parse(sh.src),{ADD_ATTR:['target','rel','start','align']});
+    }catch(err){html=null;}
   }
-  return miniMarkdown(src);
+  if(html===null||html===undefined) html=miniMarkdown(sh.src);
+  return unshieldMath(html,sh.store);
 }
 function decorate(root,interactive){
   $$('a',root).forEach(function(a){a.target='_blank';a.rel='noopener noreferrer';});
@@ -1204,6 +1416,10 @@ function decorate(root,interactive){
     box.disabled=false;
     box.addEventListener('change',function(){toggleTask(idx,box.checked);});
   });
+  $$('.katex-display',root).forEach(function(k){
+    k.setAttribute('tabindex','0');
+    k.setAttribute('role','math');
+  });
 }
 function toggleTask(idx,checked){
   var n=-1;
@@ -1224,7 +1440,7 @@ function renderHighlight(){
   hlRaf=requestAnimationFrame(function(){
     hlRaf=0;
     var v=editor.value;
-    if(v.length>60000){hl.textContent=v+'\n';}
+    if(v.length>90000){hl.textContent=v+'\n';}
     else{hl.innerHTML=highlightMd(v);}
     var cs=getComputedStyle(editor);
     hlWrap.style.paddingRight=(parseFloat(cs.paddingRight)+(editor.offsetWidth-editor.clientWidth))+'px';
@@ -1240,7 +1456,7 @@ function doRenderPreview(){
   preview.innerHTML=renderMarkdown(src);
   decorate(preview,true);
 }
-function renderPreview(){clearTimeout(previewTimer);previewTimer=setTimeout(doRenderPreview,110);}
+function renderPreview(){clearTimeout(previewTimer);previewTimer=setTimeout(doRenderPreview,120);}
 function renderPreviewNow(){clearTimeout(previewTimer);doRenderPreview();}
 function updateCaret(){
   var pos=editor.selectionStart||0,upto=editor.value.slice(0,pos);
@@ -1250,6 +1466,7 @@ function updateCaret(){
 function updateStats(){
   var v=state.page,w=wordCount(v),c=v.length;
   $('#mWords').textContent=w;$('#mChars').textContent=c;$('#mRead').textContent=readMins(w);
+  $('#mMath').textContent=countMath(v);
   $('#statWords').textContent=w;$('#statChars').textContent=c;
   var n=state.traces.length;
   $('#mTraces').textContent=n+(n===1?' trace':' traces')+' in the Margin';
@@ -1289,7 +1506,7 @@ function paintClock(card,t){
   card.classList.toggle('urgent',remain<60000);
 }
 function traceCard(t,i){
-  var k=KIND[t.kind],sel=state.ui.selected.indexOf(t.id)>-1;
+  var k=KIND[t.kind],sel=state.ui.selected.indexOf(t.id)>-1,eq=countMath(t.text);
   var card=document.createElement('article');
   card.className='trace'+(t.pinned?' pinned':'')+(sel?' selected':'');
   card.dataset.id=t.id;card.dataset.kind=t.kind;card.draggable=true;card.tabIndex=0;
@@ -1306,6 +1523,7 @@ function traceCard(t,i){
     '<h4 class="trace-title">'+esc(firstLine(t.text))+'</h4>'+
     '<p class="trace-preview">'+esc(plainish(t.text).slice(0,240)||'(empty)')+'</p>'+
     '<div class="trace-meta"><span>'+t.words+' words</span><span class="sep"></span><span>'+t.chars+' chars</span>'+
+      (eq?'<span class="sep"></span><span style="color:var(--violet);font-weight:600">'+eq+' eq</span>':'')+
       (t.pinned?'<span class="sep"></span><span style="color:var(--gold);font-weight:600">kept</span>':'')+'</div>'+
     '<div class="ttl"><div class="ttl-bar"><i></i></div><span class="ttl-left"></span></div>'+
     '<div class="trace-actions">'+
@@ -1471,7 +1689,7 @@ function syncDrawerTabs(){
 function renderDrawer(){
   var t=byId(state.ui.drawer);
   if(!t){closeDrawer();return;}
-  var k=KIND[t.kind],ke=$('#drawerKind');
+  var k=KIND[t.kind],ke=$('#drawerKind'),eq=countMath(t.text);
   ke.className='pill '+k.cls;
   ke.innerHTML='<svg class="ic sm"><use href="#'+k.icon+'"/></svg>'+k.label;
   $('#drawerWhen').textContent=fmtAgo(t.createdAt)+' · '+new Date(t.createdAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
@@ -1481,6 +1699,7 @@ function renderDrawer(){
     '<span><svg class="ic sm"><use href="#i-doc"/></svg>'+t.words+' words</span>'+
     '<span>'+t.chars+' characters</span>'+
     '<span>'+t.text.split('\n').length+' lines</span>'+
+    (eq?'<span style="color:var(--violet)"><svg class="ic sm"><use href="#i-fx"/></svg>'+eq+' equations</span>':'')+
     '<span id="drawerClock" style="color:'+(t.pinned?'var(--gold)':'var(--violet)')+'"><svg class="ic sm"><use href="#i-clock"/></svg>'+clock+'</span>';
   $('#drawerRendered').innerHTML=renderMarkdown(t.text);
   decorate($('#drawerRendered'),false);
@@ -1554,6 +1773,13 @@ function applyFormat(kind){
   if(kind==='bold') surround('**','**','bold text');
   else if(kind==='italic') surround('*','*','italic text');
   else if(kind==='mark') surround('==','==','highlighted');
+  else if(kind==='imath') surround('$','$','P(H \\mid E)');
+  else if(kind==='frac') surround('\\frac{','}{b}','a');
+  else if(kind==='dmath'){
+    var body=sel||'P(H \\mid E) = \\frac{P(H)\\,P(E \\mid H)}{P(E)}';
+    replaceRange(s,e,'\n$$\n'+body+'\n$$\n');
+    editor.setSelectionRange(s+4,s+4+body.length);
+  }
   else if(kind==='head') linePrefix('## ');
   else if(kind==='quote') linePrefix('> ');
   else if(kind==='ul') linePrefix('- ');
@@ -1565,8 +1791,8 @@ function applyFormat(kind){
     editor.setSelectionRange(s+txt.length+3,s+txt.length+11);
   }
   else if(kind==='code'){
-    var body=sel||'code here';
-    replaceRange(s,e,FENCE+'js\n'+body+'\n'+FENCE+'\n');
+    var code=sel||'code here';
+    replaceRange(s,e,FENCE+'js\n'+code+'\n'+FENCE+'\n');
     editor.setSelectionRange(s+FENCE.length,s+FENCE.length+2);
   }
   else if(kind==='table'){
@@ -1610,7 +1836,7 @@ function onEditorInput(){
 }
 function showGhost(text){
   var host=$('#ghostHost'),g=document.createElement('div');
-  g.className='ghost';g.textContent=text.slice(0,1600);
+  g.className='ghost';g.textContent=plainish(text).slice(0,1200);
   host.appendChild(g);
   setTimeout(function(){if(g.parentNode) g.parentNode.removeChild(g);},6800);
 }
@@ -1622,7 +1848,7 @@ function erasePage(){
   state.page='';editor.value='';
   renderHighlight();renderPreviewNow();updateStats();persist();
   editor.focus();
-  toast('Erased '+wordCount(text)+' words — kept safe as a trace','trace',{undo:undoId,dur:8500});
+  toast('Erased '+wordCount(text)+' words and '+countMath(text)+' equations — kept as a trace','trace',{undo:undoId,dur:8500});
 }
 function restoreTrace(t,mode){
   if(!t) return;
@@ -1682,10 +1908,15 @@ function applyReader(){
   reader.style.setProperty('--read-leading',String(r.leading));
   reader.style.setProperty('--read-measure',r.measure);
   reader.style.setProperty('--read-font',r.font==='sans'?'var(--ui)':(r.font==='mono'?'var(--mono)':'var(--serif)'));
+  document.documentElement.style.setProperty('--math-scale',String(r.mathScale));
   $('#readSizeVal').textContent=r.size;
   $('#readFont').value=r.font;$('#readLeading').value=String(r.leading);$('#readMeasure').value=r.measure;
+  $('#mathScale').value=String(r.mathScale);
   preview.classList.toggle('guides',!!r.guides);
   $('#guidesBtn').setAttribute('aria-pressed',String(!!r.guides));
+  $('#mathBtn').setAttribute('aria-pressed',String(r.math!==false));
+  $('#mathBtn').setAttribute('data-tip',r.math===false?'Show raw TeX — click to render':'LaTeX rendered — click for raw TeX  ⌘⇧M');
+  $$('.katex').forEach(function(k){k.style.fontSize=r.mathScale+'em';});
 }
 function applyEditorSize(){
   document.documentElement.style.setProperty('--ed-size',state.settings.edSize+'px');
@@ -1703,42 +1934,57 @@ function closeMargin(){$('#margin').classList.remove('open');$('#marginScrim').c
 function closeMenus(){$('#exportMenu').classList.remove('open');$('#exportBtn').setAttribute('aria-expanded','false');}
 function openHelp(){$('#helpModal').classList.add('open');$('#helpClose').focus();}
 function closeHelp(){$('#helpModal').classList.remove('open');}
+function toggleMath(){
+  state.settings.read.math=state.settings.read.math===false;
+  applyReader();renderPreviewNow();
+  if(state.ui.drawer) renderDrawer();
+  saveSoon();
+  toast(state.settings.read.math?'LaTeX is typeset again':'Showing raw TeX — ready to copy','info',{dur:3000});
+}
 /* ============================ export ============================ */
 function buildHtml(){
+  var keep=state.settings.read.math;
+  state.settings.read.math=true;
   var body=renderMarkdown(state.page);
-  var css='body{margin:0;background:#F1E9DA;color:#1B1A16;font-family:"Newsreader Variable",Georgia,serif}'+
-  'main{max-width:70ch;margin:0 auto;padding:64px 28px 120px;font-size:19px;line-height:1.78}'+
-  'h1,h2,h3{line-height:1.22;letter-spacing:-.018em}h1{font-size:2em}h2{font-size:1.5em;border-bottom:1px solid #DFD3BB;padding-bottom:.2em}h3{color:#6B4FA8}'+
-  'a{color:#2A47C9}blockquote{margin:1.3em 0;padding:.7em 1.1em;border-left:3px solid #2A47C9;background:rgba(42,71,201,.08);font-style:italic}'+
+  state.settings.read.math=keep;
+  var css='body{margin:0;background:#F1E9DA;color:#1B1A16;font-family:"Newsreader Variable","Noto Serif Bengali Variable",Georgia,serif}'+
+  'main{max-width:72ch;margin:0 auto;padding:48px 28px 120px;font-size:19px;line-height:1.85}'+
+  'h1,h2,h3,h4{line-height:1.35;letter-spacing:-.018em}h1{font-size:1.95em}h2{font-size:1.45em;border-bottom:1px solid #DFD3BB;padding-bottom:.2em}h3{color:#6B4FA8}h4{color:#B0800F}'+
+  'a{color:#2A47C9}blockquote{margin:1.3em 0;padding:.75em 1.1em;border-left:3px solid #2A47C9;background:rgba(42,71,201,.08)}'+
   'code{font-family:"JetBrains Mono Variable",monospace;font-size:.84em;background:rgba(192,57,43,.1);color:#C0392B;padding:.12em .36em;border-radius:5px}'+
   'pre{background:#211F19;color:#EFE6D4;padding:16px;border-radius:13px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}'+
   'mark{background:linear-gradient(180deg,transparent 42%,rgba(200,150,30,.35) 42%,rgba(200,150,30,.35) 94%,transparent 94%);color:inherit}'+
-  'table{border-collapse:collapse;width:100%;font-size:.85em;font-family:"Inter Variable",sans-serif}th,td{border-bottom:1px solid #DFD3BB;padding:.6em .9em;text-align:left}th{background:#F6EFE2}'+
-  'hr{border:0;height:1px;background:#C7B899;margin:2.2em 0}img{max-width:100%}li{margin:.3em 0}'+
-  'header{max-width:70ch;margin:0 auto;padding:40px 28px 0;font-family:"Inter Variable",sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#837B6A}';
+  'table{border-collapse:collapse;width:100%;font-size:.85em;font-family:"Inter Variable","Noto Sans Bengali Variable",sans-serif}th,td{border-bottom:1px solid #DFD3BB;padding:.6em .9em;text-align:left}th{background:#F6EFE2}'+
+  'hr{border:0;height:1px;background:#C7B899;margin:2.2em 0}img{max-width:100%}li{margin:.35em 0}'+
+  '.katex{font-size:1.06em}.katex-display{margin:1.15em 0;overflow-x:auto;overflow-y:hidden;padding:.45em .2em}'+
+  'li .katex-display,blockquote .katex-display{text-align:left}'+
+  'header{max-width:72ch;margin:0 auto;padding:40px 28px 0;font-family:"Inter Variable",sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#837B6A}';
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>'+esc(state.title)+'</title>'+
     '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter/index.css">'+
     '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/newsreader/index.css">'+
     '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono/index.css">'+
+    '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-serif-bengali/index.css">'+
+    '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-bengali/index.css">'+
+    '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">'+
     '<style>'+css+'</style></head><body><header>Palimpsest · '+esc(new Date().toLocaleDateString())+'</header>'+
-    '<main>'+body+'</main></body></html>';
+    '<main><h1 style="margin-top:0">'+esc(state.title)+'</h1>'+body+'</main></body></html>';
 }
 function exportAs(kind){
   closeMenus();
   var name=slug(state.title);
   if(kind==='md'){
-    if(download(name+'.md',state.page,'text/markdown;charset=utf-8')) toast('Markdown downloaded','ok');
+    if(download(name+'.md',state.page,'text/markdown;charset=utf-8')) toast('Markdown + TeX downloaded','ok');
     else toast('Download was blocked by the browser','danger');
   }else if(kind==='txt'){
     if(download(name+'.txt',stripMd(state.page),'text/plain;charset=utf-8')) toast('Plain text downloaded','ok');
   }else if(kind==='html'){
-    if(download(name+'.html',buildHtml(),'text/html;charset=utf-8')) toast('Reading copy downloaded','ok');
+    if(download(name+'.html',buildHtml(),'text/html;charset=utf-8')) toast('Reading copy with typeset math downloaded','ok');
   }else if(kind==='copy'){
-    copyText(state.page).then(function(ok){toast(ok?'Markdown copied to the clipboard':'Copy was blocked — select the text instead',ok?'ok':'danger');});
+    copyText(state.page).then(function(ok){toast(ok?'Markdown + TeX copied to the clipboard':'Copy was blocked — select the text instead',ok?'ok':'danger');});
   }else if(kind==='print'){
     renderPreviewNow();
-    setTimeout(function(){window.print();},60);
+    setTimeout(function(){window.print();},80);
   }
 }
 /* ============================ events ============================ */
@@ -1782,7 +2028,8 @@ function bind(){
     var txt=cd.getData('text/plain');
     if(!txt||txt.trim().length<8) return;
     addTrace('paste',txt);
-    toast('Pasted text kept in the Margin · '+state.settings.ttl+' min','trace',{dur:4200});
+    var eq=countMath(txt);
+    toast('Pasted text kept in the Margin'+(eq?' · '+eq+' equations':'')+' · '+state.settings.ttl+' min','trace',{dur:4200});
   });
   editor.addEventListener('cut',function(){
     var sel=editor.value.slice(editor.selectionStart,editor.selectionEnd);
@@ -1885,13 +2132,20 @@ function bind(){
   $('#readFont').addEventListener('change',function(){state.settings.read.font=this.value;applyReader();saveSoon();});
   $('#readLeading').addEventListener('change',function(){state.settings.read.leading=this.value;applyReader();saveSoon();});
   $('#readMeasure').addEventListener('change',function(){state.settings.read.measure=this.value;applyReader();saveSoon();});
+  $('#mathScale').addEventListener('change',function(){
+    state.settings.read.mathScale=this.value;applyReader();renderPreviewNow();
+    if(state.ui.drawer) renderDrawer();
+    saveSoon();
+  });
+  $('#mathBtn').addEventListener('click',toggleMath);
   $('#guidesBtn').addEventListener('click',function(){
     state.settings.read.guides=!state.settings.read.guides;applyReader();saveSoon();
     toast(state.settings.read.guides?'Reading focus on — hover a paragraph to isolate it':'Reading focus off','info',{dur:2800});
   });
   $('#readReset').addEventListener('click',function(){
-    state.settings.read={font:'serif',size:19,leading:'1.78',measure:'66ch',guides:false};
-    applyReader();saveSoon();toast('Reading settings back to the easy defaults','ok',{dur:2600});
+    state.settings.read={font:'serif',size:19,leading:'1.85',measure:'66ch',guides:false,math:true,mathScale:'1.06'};
+    applyReader();renderPreviewNow();saveSoon();
+    toast('Reading settings back to the easy defaults','ok',{dur:2600});
   });
   $('#guardToggle').addEventListener('click',function(){
     state.settings.guard=!state.settings.guard;
@@ -1964,7 +2218,7 @@ function bind(){
     else if(act==='open') openDrawer(t.id);
     else if(act==='pin') togglePin(t.id);
     else if(act==='del') removeTraces([t.id],'Trace deleted');
-    else if(act==='copy') copyText(t.text).then(function(ok){toast(ok?'Trace copied':'Copy was blocked by the browser',ok?'ok':'danger',{dur:2800});});
+    else if(act==='copy') copyText(t.text).then(function(ok){toast(ok?'Trace copied with its TeX':'Copy was blocked by the browser',ok?'ok':'danger',{dur:2800});});
   });
   traceList.addEventListener('change',function(e){
     if(!e.target.classList.contains('trace-check')) return;
@@ -2059,6 +2313,7 @@ function bind(){
     if(e.shiftKey&&low==='e'){e.preventDefault();erasePage();return;}
     if(e.shiftKey&&low==='z'){e.preventDefault();undo();return;}
     if(e.shiftKey&&low==='f'){e.preventDefault();openMargin();$('#traceSearch').focus();return;}
+    if(e.shiftKey&&low==='m'){e.preventDefault();toggleMath();return;}
     if(e.shiftKey) return;
     if(low==='s'){e.preventDefault();exportAs('md');return;}
     if(k==='1'||k==='2'||k==='3'){e.preventDefault();setMode(['write','split','read'][parseInt(k,10)-1]);return;}
@@ -2084,13 +2339,13 @@ function bind(){
 function seed(){
   var doc=$('#seedDoc');
   state.page=(doc?doc.textContent:'').replace(/^\n+/,'').replace(/\s+$/,'')+'\n';
-  state.title='Field Notes on Vanishing Ink';
+  state.title="Bayes' Theorem — তিনটি ধাঁধা";
   var now=Date.now(),M=60000,ttl=30*M;
   var seeds=[
-    {kind:'paste',age:6*M,text:'Transcript — 14:02, kitchen table\n\n"We kept the letters in a tin box under the stairs. When the flood came in \'68 the ink ran, and you could still read the words backwards on the next page. My mother said that was the house keeping its own diary."\n\n- speaker: A. Mercier, 81\n- recorded on a phone, wind noise from 12:40\n- follow up: ask about the tin box'},
-    {kind:'erase',age:12*M,text:'## First draft (too long)\n\nThe thing about memory is that it is not really a *room* you walk into, it is more like a **tide** — it goes out, and what it leaves behind is not what you put there. I wanted to say something about the letters, but maybe the letters are the wrong way in. Maybe start with the water.'},
-    {kind:'cut',age:27.5*M,text:'Things to ask before Friday:\n\n1. Where did the tin box go after the house was sold?\n2. Is the 1968 date right, or was it \'69?\n3. Who has the photographs of the stairs?'},
-    {kind:'paste',age:120*M,pinned:true,text:'> The palest ink is better than the best memory.\n\n— proverb, copied from the margin of a library book'}
+    {kind:'paste',age:6*M,text:'### 🧠 Counter-intuitive Reality (ক্লাসরুম নোট)\n\nসফটওয়্যারটি ৯০% নির্ভুল হওয়া সত্ত্বেও অভিযোগ ওঠার পর শিক্ষার্থীর সৎ হওয়ার সম্ভাবনা:\n\n$$P(H \\mid E) = \\frac{0.96 \\times 0.03}{0.0648} = \\frac{4}{9} \\approx 44.44\\%$$\n\n- prior: $P(A) = 0.04$\n- false accusation: $P(E \\mid H) = 0.03$\n- distractor: ১০% miss rate অংকে লাগে না'},
+    {kind:'erase',age:12*M,text:"## Draft opening (too long)\n\nBayes' theorem is not really about probability — it is about *how surprised you should be*. Start with the base rate, then the test, then the alarm. Maybe open with the DNA cold hit instead of the classroom?\n\n$$P(H \\mid E) = \\frac{P(H)\\,P(E \\mid H)}{P(E)}$$"},
+    {kind:'cut',age:27.5*M,text:'Numbers to double-check before publishing:\n\n1. $0.04 \\times 0.90 = 0.0360$\n2. $0.96 \\times 0.03 = 0.0288$\n3. $\\frac{198}{290} = \\frac{99}{145}$\n4. Cold hit: $1 + 10 = 11$ matches, only $1$ is guilty.'},
+    {kind:'paste',age:120*M,pinned:true,text:'# Notebook guide — markdown & math\n\n**Markdown:** headings, **bold**, *italic*, ~~strike~~, `code`, [links](https://commonmark.org), tables, quotes and task lists.\n\n**Math:** inline $e^{i\\pi}+1=0$, or a display block:\n\n$$\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}$$\n\n- [x] Paste the problem set\n- [x] Render the LaTeX\n- [ ] Erase a paragraph, then restore it from the Margin\n\n| Syntax | Renders as |\n| --- | --- |\n| `$...$` | inline math |\n| `$$...$$` | display math |\n| `\\(...\\)` | inline math |\n| `\\[...\\]` | display math |\n\n~~~js\nconst removed = diff(before, after);\nif (removed.length > 40) margin.keep(removed);\n~~~'}
   ];
   state.traces=seeds.map(function(s){
     return normalizeTrace({id:uid(),kind:s.kind,text:s.text,pinned:!!s.pinned,
@@ -2107,8 +2362,8 @@ function init(){
   state.settings.edSize=clamp(parseInt(state.settings.edSize,10)||14,12,22);
   state.settings.read.size=clamp(parseInt(state.settings.read.size,10)||19,14,30);
   editor.value=state.page;
-  editor.placeholder='Write here, or paste anything…\n\n# Heading    **bold**    *italic*    ==highlight==\n- list    - [ ] task    > quote    | table |';
-  editor.setSelectionRange(state.page.length,state.page.length);
+  editor.placeholder='Write here, or paste anything…\n\n# Heading    **bold**    - list    > quote\nInline math $P(H \\mid E)$    Display math $$\\frac{a}{b}$$';
+  editor.setSelectionRange(0,0);
   $('#docTitle').value=state.title;
   document.title=state.title+' · Palimpsest';
   $('#ttlSelect').value=String(state.settings.ttl);
@@ -2121,17 +2376,18 @@ function init(){
   $('#focusBtn').setAttribute('aria-pressed',String(!!state.settings.focus));
   setTheme(state.settings.theme==='lamp'?'lamp':'paper');
   applyEditorSize();applyReader();syncChips();
-  setMode(had?state.settings.mode:(window.innerWidth>=1280?'split':'write'));
+  setMode(had?state.settings.mode:(window.innerWidth>=1280?'split':'read'));
   renderAll();
   bind();
   setSaveChip(false);
   persist();
   setInterval(tick,1000);
   if(document.fonts&&document.fonts.ready){
-    document.fonts.ready.then(function(){syncSeg();renderHighlight();}).catch(function(){});
+    document.fonts.ready.then(function(){syncSeg();renderHighlight();applyReader();}).catch(function(){});
   }
   setTimeout(function(){
-    if(!had) toast('Welcome. Paste anything — the Margin keeps it for '+state.settings.ttl+' minutes.','trace',{dur:8000});
+    var eq=countMath(state.page);
+    if(!had) toast('Welcome. '+eq+' equations typeset — paste anything, the Margin keeps it for '+state.settings.ttl+' minutes.','trace',{dur:8500});
     else if(state.traces.length) toast(state.traces.length+' traces are still waiting in the Margin','info',{dur:4600});
   },800);
 }
